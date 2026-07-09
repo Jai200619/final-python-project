@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Sale — Simple Sales Manager{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>{{ 'Edit Sale' if mode == 'edit' else 'Add a New Sale' }}</h1>
+</div>
+
+<form class="card-form" method="post">
+    <div class="form-grid">
+        <label>
+            Sale date
+            <input type="date" name="sale_date" required value="{{ sale.sale_date if sale else '' }}">
+        </label>
+        <label>
+            Customer name
+            <input type="text" name="customer" required placeholder="e.g. Priya Sharma"
+                   value="{{ sale.customer if sale else '' }}">
+        </label>
+        <label>
+            Product name
+            <input type="text" name="product" required placeholder="e.g. Wireless Earbuds"
+                   value="{{ sale.product if sale else '' }}" list="product-suggestions">
+            <datalist id="product-suggestions">
+                <option value="Wireless Earbuds"><option value="4K Monitor">
+                <option value="Mechanical Keyboard"><option value="Smartwatch">
+                <option value="Air Fryer"><option value="Coffee Maker">
+                <option value="Running Shoes"><option value="Denim Jacket">
+                <option value="Ergonomic Chair"><option value="Standing Desk">
+                <option value="Yoga Mat"><option value="Camping Tent">
+            </datalist>
+        </label>
+        <label>
+            Category
+            <select name="category" required>
+                {% for c in categories %}
+                    <option value="{{ c }}" {{ 'selected' if sale and sale.category == c else '' }}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Region
+            <select name="region" required>
+                {% for r in regions %}
+                    <option value="{{ r }}" {{ 'selected' if sale and sale.region == r else '' }}>{{ r }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Quantity
+            <input type="number" name="quantity" min="1" step="1" required
+                   value="{{ sale.quantity if sale else 1 }}">
+        </label>
+        <label>
+            Unit price ($)
+            <input type="number" name="unit_price" min="0" step="0.01" required
+                   value="{{ sale.unit_price if sale else '' }}">
+        </label>
+        <label>
+            Payment method
+            <select name="payment_method" required>
+                {% for pm in payment_methods %}
+                    <option value="{{ pm }}" {{ 'selected' if sale and sale.payment_method == pm else '' }}>{{ pm }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Status
+            <select name="status" required>
+                {% for s in statuses %}
+                    <option value="{{ s }}" {{ 'selected' if sale and sale.status == s else '' }}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ 'Save Changes' if mode == 'edit' else 'Add Sale' }}</button>
+        <a href="{{ url_for('sales_list') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+</form>
+{% endblock %}

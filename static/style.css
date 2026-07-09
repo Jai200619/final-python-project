@@ -1,0 +1,336 @@
+html {
+    color-scheme: light only;
+    background: #f4f5f9;
+}
+
+:root {
+    --bg: #f4f5f9;
+    --surface: #ffffff;
+    --border: #e3e6ee;
+    --text: #1c2333;
+    --text-soft: #6b7280;
+    --primary: #3454d1;
+    --primary-dark: #28409e;
+    --green: #1f9d55;
+    --amber: #d97706;
+    --rose: #d64545;
+    --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+
+/* Belt-and-braces: some browsers/embedded preview panes force a dark UA
+   theme (rewriting page colors, form controls, and <option> lists) when the
+   OS or host app is in dark mode, even when color-scheme/backgrounds are set
+   explicitly. Pin every element's color and background so nothing is left
+   for the browser to infer or repaint. */
+html, body,
+input, select, textarea, button, option,
+.navbar, .panel, .card-form, .kpi-card, .data-table,
+.btn-ghost, .select-inline, .filter-bar input, .filter-bar select {
+    color: var(--text);
+    background-color: var(--surface);
+}
+
+::placeholder {
+    color: var(--text-soft);
+    opacity: 1;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+/* Last resort: if a host app forces prefers-color-scheme: dark styles on
+   top of the page, re-assert the light palette explicitly instead of
+   relying on inheritance. */
+@media (prefers-color-scheme: dark) {
+    html, body {
+        background-color: var(--bg) !important;
+        color: var(--text) !important;
+    }
+    input, select, textarea, button, option {
+        background-color: var(--surface) !important;
+        color: var(--text) !important;
+    }
+}
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Navbar */
+.navbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.navbar-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.brand {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text) !important;
+    text-decoration: none !important;
+}
+.navbar nav a {
+    margin-left: 1.5rem;
+    color: var(--text-soft) !important;
+    font-weight: 500;
+    text-decoration: none !important;
+    padding-bottom: 0.25rem;
+    border-bottom: 2px solid transparent;
+}
+.navbar nav a.active,
+.navbar nav a:hover {
+    color: var(--primary) !important;
+    border-bottom-color: var(--primary);
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+}
+
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+.page-head h1 {
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+/* Flash messages */
+.flash {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+.flash-success { background: #eafaf1; color: #14532d; border: 1px solid #bce8cd; }
+.flash-error { background: #fdecec; color: #7f1d1d; border: 1px solid #f7c6c6; }
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none !important;
+}
+.btn-primary { background: var(--primary); color: white !important; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-ghost { background: var(--surface); color: var(--text) !important; border-color: var(--border); }
+.btn-ghost:hover { background: #eef0f6; }
+
+/* KPI cards */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+}
+.kpi-card-warn { border-left-color: var(--rose); }
+.kpi-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-soft);
+    margin-bottom: 0.35rem;
+}
+.kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* Panels */
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 1.5rem;
+}
+.panel h2 {
+    font-size: 1.05rem;
+    margin: 0 0 1rem 0;
+}
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+.panel-head h2 { margin: 0; }
+
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+@media (max-width: 800px) {
+    .two-col { grid-template-columns: 1fr; }
+}
+
+.select-inline {
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+.data-table th, .data-table td {
+    padding: 0.6rem 0.7rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+.data-table th {
+    color: var(--text-soft);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+.data-table tbody tr:hover { background: #fafbfd; }
+.empty-row { text-align: center; color: var(--text-soft); padding: 2rem !important; }
+
+.status-pill {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+.status-completed { background: #eafaf1; color: #14532d; }
+.status-cancelled { background: #fdecec; color: #7f1d1d; }
+.status-returned { background: #fff7e6; color: #7a4a04; }
+
+.row-actions a, .row-actions button {
+    margin-right: 0.5rem;
+    font-size: 1rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-soft);
+}
+.row-actions a:hover { color: var(--primary); }
+.link-danger:hover { color: var(--rose) !important; }
+
+/* Filter bar */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+}
+.filter-bar input, .filter-bar select {
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 0.88rem;
+    background: var(--surface);
+    color: var(--text);
+}
+.filter-bar input[type="text"] { flex: 1; min-width: 200px; }
+
+.result-count { color: var(--text-soft); font-size: 0.85rem; margin: 0 0 0.5rem 0; }
+
+/* Pagination */
+.pagination { display: flex; gap: 0.4rem; margin-top: 1.2rem; }
+.pagination a {
+    padding: 0.35rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    color: var(--text) !important;
+    font-size: 0.85rem;
+    text-decoration: none !important;
+}
+.pagination a.active { background: var(--primary); color: white !important; border-color: var(--primary); }
+
+/* Forms */
+.card-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    max-width: 720px;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+}
+@media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+}
+.card-form label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    gap: 0.35rem;
+}
+.card-form input, .card-form select {
+    padding: 0.55rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--surface);
+}
+.form-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--text-soft);
+}
+.empty-state p { margin-bottom: 1rem; }
+
+.footer {
+    text-align: center;
+    color: var(--text-soft);
+    font-size: 0.78rem;
+    padding: 1.5rem;
+}

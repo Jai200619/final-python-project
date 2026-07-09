@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Simple Sales Manager{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Dashboard</h1>
+    <form action="{{ url_for('reset_data') }}" method="post" onsubmit="return confirm('This replaces all current sales with a new random sample. Continue?');">
+        <button type="submit" class="btn btn-ghost">↻ Regenerate sample data</button>
+    </form>
+</div>
+
+{% if empty %}
+    <div class="empty-state">
+        <p>No sales yet.</p>
+        <a href="{{ url_for('sales_add') }}" class="btn btn-primary">Add your first sale</a>
+    </div>
+{% else %}
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Revenue</div>
+        <div class="kpi-value">${{ "{:,.0f}".format(kpis.revenue) }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Completed Orders</div>
+        <div class="kpi-value">{{ "{:,}".format(kpis.orders) }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Customers</div>
+        <div class="kpi-value">{{ "{:,}".format(kpis.customers) }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Avg Order Value</div>
+        <div class="kpi-value">${{ "{:,.2f}".format(kpis.aov) }}</div>
+    </div>
+    <div class="kpi-card kpi-card-warn">
+        <div class="kpi-label">Cancelled / Returned</div>
+        <div class="kpi-value">{{ kpis.cancelled_pct }}%</div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Revenue Trend</h2>
+        <select id="freq-select" class="select-inline">
+            <option value="D">Daily</option>
+            <option value="W">Weekly</option>
+            <option value="ME" selected>Monthly</option>
+        </select>
+    </div>
+    <canvas id="trendChart" height="90"></canvas>
+</section>
+
+<div class="two-col">
+    <section class="panel">
+        <h2>Revenue by Category</h2>
+        <canvas id="categoryChart"></canvas>
+    </section>
+    <section class="panel">
+        <h2>Revenue by Region</h2>
+        <canvas id="regionChart"></canvas>
+    </section>
+</div>
+
+<div class="two-col">
+    <section class="panel">
+        <h2>Order Status</h2>
+        <canvas id="statusChart"></canvas>
+    </section>
+    <section class="panel">
+        <h2>Payment Methods</h2>
+        <canvas id="paymentChart"></canvas>
+    </section>
+</div>
+
+<div class="two-col">
+    <section class="panel">
+        <h2>Top Products</h2>
+        <table class="data-table">
+            <thead><tr><th>Product</th><th>Units</th><th>Revenue</th></tr></thead>
+            <tbody>
+            {% for p in top_products %}
+                <tr>
+                    <td>{{ p.product }}</td>
+                    <td>{{ p.units }}</td>
+                    <td>${{ "{:,.2f}".format(p.revenue) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <section class="panel">
+        <h2>Top Customers</h2>
+        <table class="data-table">
+            <thead><tr><th>Customer</th><th>Orders</th><th>Revenue</th></tr></thead>
+            <tbody>
+            {% for c in top_customers %}
+                <tr>
+                    <td>{{ c.customer }}</td>
+                    <td>{{ c.orders }}</td>
+                    <td>${{ "{:,.2f}".format(c.revenue) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+<script>
+const PRIMARY = "#3454d1";
+const GREEN = "#1f9d55";
+const AMBER = "#d97706";
+const ROSE = "#d64545";
+const PURPLE = "#7c5cd6";
+const PALETTE = [PRIMARY, GREEN, AMBER, ROSE, PURPLE, "#0891b2"];
+
+let trendChart, categoryChart, regionChart, statusChart, paymentChart;
+
+function baseOptions(extra) {
+    return Object.assign({
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color: "#eef0f4" } }, x: { grid: { display: false } } }
+    }, extra || {});
+}
+
+async function loadCharts(freq) {
+    const res = await fetch(`/api/charts?freq=${freq}`);
+    const data = await res.json();
+    if (!data.trend) return;
+
+    if (trendChart) trendChart.destroy();
+    trendChart = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: { labels: data.trend.labels, datasets: [{
+            label: 'Revenue', data: data.trend.values, borderColor: PRIMARY,
+            backgroundColor: "rgba(52,84,209,0.08)", fill: true, tension: 0.25, pointRadius: 2
+        }]},
+        options: baseOptions({ plugins: { legend: { display: false } } })
+    });
+
+    if (!categoryChart) {
+        categoryChart = new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: { labels: data.category.labels, datasets: [{ data: data.category.values, backgroundColor: PRIMARY, borderRadius: 4 }]},
+            options: baseOptions()
+        });
+        regionChart = new Chart(document.getElementById('regionChart'), {
+            type: 'bar',
+            data: { labels: data.region.labels, datasets: [{ data: data.region.values, backgroundColor: GREEN, borderRadius: 4 }]},
+            options: baseOptions()
+        });
+        statusChart = new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: { labels: data.status.labels, datasets: [{ data: data.status.values, backgroundColor: PALETTE }]},
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+        paymentChart = new Chart(document.getElementById('paymentChart'), {
+            type: 'doughnut',
+            data: { labels: data.payment.labels, datasets: [{ data: data.payment.values, backgroundColor: PALETTE }]},
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+}
+
+document.getElementById('freq-select').addEventListener('change', (e) => loadCharts(e.target.value));
+loadCharts('ME');
+</script>
+{% endif %}
+{% endblock %}
